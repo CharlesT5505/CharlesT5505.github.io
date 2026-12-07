@@ -1,160 +1,908 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="css/style.css" />
-    <title>Charles Timmons</title>
-  </head>
-  <body>
-   
-    
-    <nav>
-        <p>Charles Timmons</p>
-        <p>
-            <a href="contact.html">Contact Charles Timmons</a>
-        </p>
-    </nav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ClearPass Prototype</title>
+<meta name="description" content="High-fidelity interactive prototype of ClearPass, a transparent, choice-based human verification step. CSCI 4800 Group 4, Milestone 5.">
+<style>
+/* ClearPass final prototype. Layout: an iPhone frame (390 x 844) running the app, with a demo guide beside it.
+   On a real phone the frame is dropped and the app fills the screen. */
+:root {
+  --page: #e9ebf0;
+  --page-ink: #1b1f2a;
+  --page-ink-2: #5a6172;
+  --panel: #ffffff;
+  --panel-line: #d5d9e2;
 
-    
-      <header>
-        <h1>Charles Timmons</h1>
+  --bg: #f2f2f7;          /* iOS grouped background */
+  --surface: #ffffff;
+  --surface-2: #f2f2f7;
+  --ink: #000000;
+  --ink-2: #6c6c72;
+  --ink-3: #8e8e93;
+  --sep: #d1d1d6;
+  --accent: #2459d6;       /* ClearPass blue */
+  --accent-ink: #ffffff;
+  --accent-soft: #e5edfd;
+  --brand: #0f7a5c;        /* PowerCo green */
+  --brand-soft: #e2f3ec;
+  --good: #1f8a4c;
+  --good-soft: #e3f4ea;
+  --warn: #a35a00;
+  --warn-soft: #fdf1de;
+  --danger: #c4312b;
+  --scrim: rgba(0, 0, 0, 0.38);
+  --banner: rgba(245, 245, 247, 0.94);
+  --focus: #2459d6;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #0d0f14; --page-ink: #e8eaf0; --page-ink-2: #a0a7b6; --panel: #171a22; --panel-line: #2c3240;
+    --bg: #000000; --surface: #1c1c1e; --surface-2: #2c2c2e; --ink: #ffffff; --ink-2: #a1a1a8; --ink-3: #8e8e93; --sep: #38383a;
+    --accent: #5b8cff; --accent-ink: #ffffff; --accent-soft: #1b2a4d; --brand: #3cc497; --brand-soft: #13302a;
+    --good: #3fcf7c; --good-soft: #143222; --warn: #f0ad4e; --warn-soft: #3a2a12; --danger: #ff6961;
+    --scrim: rgba(0, 0, 0, 0.6); --banner: rgba(44, 44, 46, 0.95); --focus: #8fb0ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #0d0f14; --page-ink: #e8eaf0; --page-ink-2: #a0a7b6; --panel: #171a22; --panel-line: #2c3240;
+  --bg: #000000; --surface: #1c1c1e; --surface-2: #2c2c2e; --ink: #ffffff; --ink-2: #a1a1a8; --ink-3: #8e8e93; --sep: #38383a;
+  --accent: #5b8cff; --accent-ink: #ffffff; --accent-soft: #1b2a4d; --brand: #3cc497; --brand-soft: #13302a;
+  --good: #3fcf7c; --good-soft: #143222; --warn: #f0ad4e; --warn-soft: #3a2a12; --danger: #ff6961;
+  --scrim: rgba(0, 0, 0, 0.6); --banner: rgba(44, 44, 46, 0.95); --focus: #8fb0ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--page-ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+[tabindex="-1"]:focus { outline: none; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-        <img
-            src="images/Headshot.png"
-            alt="Headshot of Charles Timmons"
-            width="200"
-        >
-      </header>
-      <p class="address">
-            200 Eaglewood Court, Athens, GA 30605 &bull;
-            (706) 699-8615 &bull;
-            charliedtimmons@gmail.com
-        </p>
+/* ---------- page shell ---------- */
+.shell { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; gap: 40px; padding: 32px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); flex-wrap: wrap; }
+.device { flex: none; width: 412px; height: 866px; border-radius: 64px; padding: 11px; background: #111216; box-shadow: 0 0 0 2px #3a3c44 inset, 0 30px 60px -20px rgba(0,0,0,.45); position: relative; }
+.screen { position: relative; width: 390px; height: 844px; border-radius: 54px; overflow: hidden; background: var(--bg); color: var(--ink); isolation: isolate; }
+.island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 124px; height: 36px; border-radius: 20px; background: #000; z-index: 60; }
+.statusbar { position: absolute; top: 0; left: 0; right: 0; height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 6px 34px 0 46px; font-weight: 600; font-size: 16px; z-index: 55; pointer-events: none; color: var(--ink); }
+.statusbar.light { color: #fff; }
+.statusbar .icons { display: flex; gap: 6px; align-items: center; }
+.homebar { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 136px; height: 5px; border-radius: 3px; background: var(--ink); opacity: .85; z-index: 55; pointer-events: none; }
 
-        <p class="tagline">
-            UGA Student | Aspiring Software Engineer
-        </p>
-    
+/* ---------- demo guide ---------- */
+.guide { width: 360px; max-width: 100%; background: var(--panel); border: 1px solid var(--panel-line); border-radius: 18px; padding: 20px; display: grid; gap: 16px; color: var(--page-ink); }
+.guide h1 { font-family: var(--font-display); font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+.guide p { margin: 0; }
+.guide .lede { color: var(--page-ink-2); font-size: 14px; line-height: 1.45; }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--page-ink-2); }
+.task { border: 1px solid var(--panel-line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
+.task.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.task-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.task-head strong { font-size: 15px; }
+.level { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.task .scenario { font-size: 13.5px; color: var(--page-ink-2); line-height: 1.45; }
+.task details { font-size: 13px; color: var(--page-ink-2); }
+.task summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.task ol { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 2px; }
+.task-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.gbtn { border: 1px solid var(--panel-line); background: var(--panel); border-radius: 9px; padding: 7px 12px; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 36px; }
+.gbtn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.done-msg { font-size: 13px; font-weight: 700; color: var(--good); }
+.guide-foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; }
+.glink { background: none; border: 0; padding: 4px 0; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 13px; }
+.gcheck { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--page-ink-2); cursor: pointer; }
+.gcheck input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
 
-    <hr>
+/* ---------- app ---------- */
+.app { --top: 54px; position: absolute; inset: 0; font-size: 17px; line-height: 1.35; }
+.base { position: absolute; inset: 0; overflow-y: auto; padding: calc(var(--top) + 8px) 20px 40px; transition: filter .25s; }
+.scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 20; }
+.app.sheet-open .scrim { opacity: 1; pointer-events: auto; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100% - var(--top) - 10px); background: var(--bg); border-radius: 14px 14px 0 0; z-index: 30; transform: translateY(105%); transition: transform .32s cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column; box-shadow: 0 -10px 30px rgba(0,0,0,.12); }
+.app.sheet-open .sheet { transform: translateY(0); }
+.grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--sep); margin: 6px auto 0; flex: none; }
+.sheet-nav { display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; padding: 6px 8px 2px; flex: none; min-height: 44px; }
+.sheet-nav .brand { justify-self: center; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.sheet-nav .brand b { color: var(--ink); }
+.navbtn { background: none; border: 0; color: var(--accent); font-size: 17px; padding: 8px; min-height: 44px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; }
+.navbtn.right { justify-self: end; }
+.sheet-body { overflow-y: auto; padding: 4px 16px calc(28px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 14px; }
+.sheet-body > * { flex: none; }
+.sheet-body h2 { font-family: var(--font-display); font-size: 24px; line-height: 1.2; margin: 4px 4px 0; letter-spacing: -0.01em; }
+.sheet-body .sub { margin: -6px 4px 0; color: var(--ink-2); font-size: 15px; }
+.section-label { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-2); margin: 6px 4px -6px; }
 
-    
-    <section>
-        <h2>Education</h2>
-        <dl>
-            <dt>University of Georgia</dt>
-            <dd>GPA: 3.44</dd>
+/* Method cards: the whole card is the button (fix from low-fi testing) */
+.cards { display: grid; gap: 10px; }
+.card { display: grid; grid-template-columns: 44px minmax(0,1fr) 16px; gap: 12px; align-items: center; width: 100%; min-height: 72px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid transparent; background: var(--surface); text-align: left; cursor: pointer; transition: transform .08s, border-color .15s, background .15s; }
+.card:hover { border-color: var(--accent); }
+.card:active { transform: scale(0.985); background: var(--accent-soft); }
+.card .ic { width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center; background: var(--accent); color: #fff; }
+.card .t { display: block; font-weight: 600; font-size: 17px; }
+.card .d { display: block; font-size: 14px; color: var(--ink-2); margin-top: 1px; }
+.card .chev { color: var(--ink-3); }
+.card.primary { box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 4px 14px -6px rgba(36,89,214,.35); }
+.cards.other .card { min-height: 60px; padding: 9px 14px; background: transparent; border-color: var(--sep); }
+.cards.other .card .ic { width: 36px; height: 36px; background: var(--surface-2); color: var(--ink); justify-self: center; }
+.cards.other .card .t { font-size: 16px; font-weight: 500; }
+.pill { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; }
+.pill.good { background: var(--good-soft); color: var(--good); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.blue { background: var(--accent-soft); color: var(--accent); }
 
-            <dt>Bachelor of Science</dt>
-            <dd>May 2027</dd>
-        </dl>
-    </section>
+.disclose { display: flex; gap: 10px; align-items: flex-start; background: var(--surface); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+.disclose svg { flex: none; margin-top: 1px; color: var(--good); }
+.disclose .lnk { display: block; margin-top: 2px; }
 
-    
-    <section>
-        <h2>Honors and Awards</h2>
-        <dl>
-            <dt>Expected Dean's List</dt>
-            <dd>2026</dd>
+.group { background: var(--surface); border-radius: 12px; overflow: hidden; }
+.group > * + * { border-top: 0.5px solid var(--sep); }
+.rowi { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 52px; font-size: 16px; }
+.rowi .grow { flex: 1; min-width: 0; }
+.rowi .grow small { display: block; color: var(--ink-2); font-size: 13px; margin-top: 1px; }
+.rowi .ic-sm { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+button.rowi { width: 100%; background: none; border: 0; text-align: left; cursor: pointer; }
+button.rowi:active { background: var(--surface-2); }
 
-            <dt>Spirit of Mock Trial Award</dt>
-            <dd>2024</dd>
-        </dl>
-    </section>
+/* Selectable rows (radio cards): whole row is the target */
+.opt { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 56px; cursor: pointer; font-size: 16px; }
+.opt input { position: absolute; opacity: 0; pointer-events: none; }
+.opt .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--sep); flex: none; display: grid; place-items: center; }
+.opt input:checked + .radio { border-color: var(--accent); background: var(--accent); }
+.opt input:checked + .radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.opt input:focus-visible + .radio { outline: 3px solid var(--focus); outline-offset: 2px; }
+.opt.disabled { color: var(--ink-3); cursor: not-allowed; }
+.opt .grow small { display: block; color: var(--ink-2); font-size: 13px; }
 
-    
-    <section>
-        <h2>Skills</h2>
-        <ul>
-            <li>C</li>
-            <li>C#</li>
-            <li>Java</li>
-            <li>Python</li>
-        </ul>
-    </section>
+.switch { position: relative; width: 51px; height: 31px; border-radius: 999px; border: 0; background: var(--sep); cursor: pointer; flex: none; transition: background .2s; padding: 0; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: transform .2s; }
+.switch[aria-checked="true"] { background: #34c759; }
+.switch[aria-checked="true"]::after { transform: translateX(20px); }
 
-    
-    <section>
-        <h2>Leadership and Experience</h2>
-        <dl>
-            <dt>
-                <a href="https://starkrfid.com" target="_blank">
-                    Intern at STARK RFID
-                </a>
-            </dt>
-            <dd>2025–Present</dd>
+.btn { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; min-height: 50px; padding: 12px 16px; border-radius: 14px; border: 0; font-weight: 600; font-size: 17px; cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.brand { background: var(--brand); color: #fff; }
+.btn.tinted { background: var(--accent-soft); color: var(--accent); }
+.btn.plain { background: none; color: var(--accent); min-height: 44px; }
+.btn:active { filter: brightness(.94); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.lnk { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-size: inherit; text-align: left; }
+.foot-links { display: flex; justify-content: space-between; gap: 12px; padding: 2px 4px; font-size: 15px; }
+.foot-links .lnk { min-height: 44px; }
 
-            <dt>Lead Tech at G&amp;TC</dt>
-            <dd>2024</dd>
-        </dl>
-    </section>
+.note { padding: 10px 12px; border-radius: 10px; font-size: 15px; }
+.note.warn { background: var(--warn-soft); color: var(--warn); }
+.note.good { background: var(--good-soft); color: var(--good); }
 
-   
-    <section>
-        <h2>Projects</h2>
+/* Face ID */
+.faceid { width: 150px; height: 150px; margin: 10px auto 2px; display: grid; place-items: center; position: relative; color: var(--accent); }
+.faceid .ring { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--sep); }
+.faceid.busy .ring { border-color: transparent; border-top-color: var(--accent); border-right-color: var(--accent); animation: spin .9s linear infinite; }
+.faceid.ok { color: var(--good); }
+.faceid.ok .ring { border-color: var(--good); }
+.faceid.bad { color: var(--danger); }
+.faceid.bad .ring { border-color: var(--danger); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.center { text-align: center; }
+.muted { color: var(--ink-2); }
 
-        <div class="three-col">
-            <div class = "card">
-              <div>
-                  <h3>API App</h3>
-                  <img
-                      src="images/DogAPI.png"
-                      alt="API App project screenshot"
-                      width="300"
-                  >
-                  <ul>
-                      <li>Built with Java</li>
-                      <li>Used RESTful API</li>
-                  </ul>
-              </div>
-            </div>
-            <div class = "card">
-              <div>
-                  <h3>Task List Site</h3>
-                  <img
-                      src="images/TaskList.png"
-                      alt="Task List Site screenshot"
-                      width="300"
-                  >
-                  <ul>
-                      <li>Built in React</li>
-                      <li>Used MongoDB for storage</li>
-                  </ul>
-              </div>
-            </div>
+/* Code entry */
+.code { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 8px; }
+.code input { width: 100%; height: 56px; text-align: center; font-size: 26px; font-weight: 600; border: 1.5px solid var(--sep); border-radius: 12px; background: var(--surface); font-variant-numeric: tabular-nums; }
+.code input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.autofill { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; border: 0; border-radius: 10px; background: var(--surface); cursor: pointer; font-size: 15px; }
+.autofill b { font-variant-numeric: tabular-nums; letter-spacing: .08em; }
 
-            <div class = "card">
-              <div>
-                  <h3>Video Game Project</h3>
-                  <img
-                      src="images/VideoGameProject.png"
-                      alt="Video game project screenshot"
-                      width="300"
-                  >
-                  <ul>
-                      <li>Unity Engine</li>
-                      <li>Built with C#</li>
-                  </ul>
-              </div>
-            </div>
+/* Puzzle */
+.target { display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 12px; padding: 10px 14px; }
+.target .sh { width: 48px; height: 48px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; }
+.target .sh svg { width: 30px; height: 30px; }
+.target strong { font-size: 19px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.tile { aspect-ratio: 1; border-radius: 12px; border: 2px solid transparent; background: var(--surface); display: grid; place-items: center; cursor: pointer; color: var(--ink); position: relative; padding: 0; }
+.tile svg { width: 46%; height: auto; }
+.tile[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.tile[aria-pressed="true"]::after { content: ""; position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat; }
+.count { font-size: 14px; color: var(--ink-2); text-align: center; }
+
+/* Failure */
+.fail-ic { width: 64px; height: 64px; border-radius: 50%; background: var(--warn-soft); color: var(--warn); display: grid; place-items: center; margin: 4px auto 0; }
+.why { background: var(--surface); border-radius: 12px; padding: 12px 14px; font-size: 15px; display: grid; gap: 4px; }
+.why strong { font-size: 13px; text-transform: uppercase; letter-spacing: .03em; color: var(--ink-2); }
+
+/* Success */
+.ok-ic { width: 84px; height: 84px; border-radius: 50%; background: var(--good); color: #fff; display: grid; place-items: center; margin: 10px auto 0; animation: pop .35s cubic-bezier(.2,1.4,.4,1); }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+
+/* iOS notification banner */
+.banner { position: absolute; top: calc(var(--top) - 2px); left: 8px; right: 8px; z-index: 50; background: var(--banner); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 22px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,.18); transform: translateY(-140%); transition: transform .35s cubic-bezier(.2,.8,.2,1); cursor: pointer; border: 0; text-align: left; width: auto; color: var(--ink); }
+.banner { visibility: hidden; }
+.banner.show { transform: translateY(0); visibility: visible; }
+.banner .appic { width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center; flex: none; color: #fff; }
+.banner .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); }
+.banner .meta b { color: var(--ink); font-weight: 600; }
+.banner .msg { font-size: 15px; }
+.banner .grow { flex: 1; min-width: 0; }
+
+/* PowerCo screens */
+.pc-logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--ink); }
+.pc-logo .mark { width: 40px; height: 40px; border-radius: 11px; background: var(--brand); display: grid; place-items: center; color: #fff; }
+.login h1 { font-family: var(--font-display); font-size: 32px; margin: 36px 0 6px; letter-spacing: -0.02em; }
+.login p { margin: 0 0 24px; color: var(--ink-2); }
+.field { display: grid; gap: 6px; margin-bottom: 14px; font-size: 14px; color: var(--ink-2); font-weight: 500; }
+.input { width: 100%; height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--sep); background: var(--surface); font-size: 17px; color: var(--ink); }
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.login .btn { margin-top: 10px; }
+.login .fine { margin-top: 18px; font-size: 13px; color: var(--ink-3); text-align: center; }
+.cp-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); justify-content: center; width: 100%; margin-top: 22px; }
+
+.home { padding-bottom: 100px !important; }
+.home h1 { font-family: var(--font-display); font-size: 30px; margin: 18px 0 16px; letter-spacing: -0.02em; }
+.bill { background: var(--brand); color: #fff; border-radius: 20px; padding: 18px 20px; display: grid; gap: 4px; }
+.bill .amt { font-family: var(--font-display); font-size: 42px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.bill .btn { background: #fff; color: var(--brand); margin-top: 12px; }
+:root[data-theme="dark"] .bill .btn { color: #0b4d3a; }
+.home h3 { font-size: 20px; margin: 26px 4px 10px; font-family: var(--font-display); }
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: var(--banner); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 0.5px solid var(--sep); display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 0 26px; z-index: 10; }
+.tab { background: none; border: 0; display: grid; justify-items: center; gap: 2px; font-size: 10px; font-weight: 500; color: var(--ink-3); cursor: pointer; }
+.tab[aria-current="page"] { color: var(--brand); }
+.navbar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: -4px -8px 0; }
+.navbar h1 { font-size: 17px; margin: 0; font-weight: 600; }
+.bigtitle { font-family: var(--font-display); font-size: 32px; margin: 4px 0 18px; letter-spacing: -0.02em; }
+.receipt { text-align: center; display: grid; gap: 6px; padding-top: 40px; }
+.receipt .ok-ic { background: var(--brand); }
+
+/* On a real phone: drop the frame, fill the screen */
+@media (max-width: 520px) {
+  .shell { padding: 0; gap: 24px; display: block; }
+  .device { width: 100%; height: 100svh; height: 100dvh; border-radius: 0; padding: 0; background: none; box-shadow: none; }
+  .screen { width: 100%; height: 100%; border-radius: 0; }
+  .island, .statusbar, .homebar { display: none; }
+  .app { --top: max(env(safe-area-inset-top, 0px), 12px); }
+  .guide { margin: 0 16px 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="device" aria-label="iPhone prototype">
+    <div class="screen" id="screen">
+      <div class="island" aria-hidden="true"></div>
+      <div class="statusbar" id="statusbar" aria-hidden="true">
+        <span>9:41</span>
+        <span class="icons">
+          <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.5c2.3 0 4.4.9 5.9 2.4l1.1-1.1A9.8 9.8 0 0 0 8 1 9.8 9.8 0 0 0 1 3.8l1.1 1.1A8.3 8.3 0 0 1 8 2.5zm0 3c1.5 0 2.8.6 3.8 1.5l1.1-1.1A7 7 0 0 0 8 4a7 7 0 0 0-4.9 1.9L4.2 7A5.4 5.4 0 0 1 8 5.5zm0 3c.7 0 1.3.3 1.8.7L8 11 6.2 9.2c.5-.4 1.1-.7 1.8-.7z" fill="currentColor"/></svg>
+          <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="currentColor" opacity=".4"/></svg>
+        </span>
+      </div>
+      <div class="app" id="app">
+        <main class="base" id="base"></main>
+        <div class="scrim" id="scrim"></div>
+        <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
+          <div class="grabber" aria-hidden="true"></div>
+          <div class="sheet-nav">
+            <span><button class="navbtn" id="sheetBack" hidden><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button></span>
+            <span class="brand" id="sheetBrand"></span>
+            <button class="navbtn right" id="sheetClose">Cancel</button>
+          </div>
+          <div class="sheet-body" id="sheetBody"></div>
+        </section>
+        <button class="banner" id="banner" type="button" aria-hidden="true" tabindex="-1"></button>
+      </div>
+      <div class="homebar" aria-hidden="true"></div>
+      <div class="sr" id="announce" aria-live="polite"></div>
+      <div class="sr" id="alert" role="alert"></div>
+    </div>
+  </div>
+
+  <aside class="guide" aria-label="Demo guide">
+    <div>
+      <div class="eyebrow">CSCI 4800 · Group 4 · Final prototype</div>
+      <h1>ClearPass</h1>
+    </div>
+    <p class="lede">A human check that says what it collects up front, lets you choose how to prove you're human, and explains any failure with another way through. Shown on PowerCo, a pretend utility app. Texts, Face ID and phone calls are simulated, and nothing leaves this page.</p>
+    <div class="eyebrow">Task flows</div>
+    <div id="tasks" style="display:grid;gap:10px"></div>
+    <div class="guide-foot">
+      <label class="gcheck"><input type="checkbox" id="forceFail"> Make the next check fail</label>
+      <button class="glink" id="resetAll">Reset app and saved settings</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, el = document) => el.querySelector(s);
+  const base = $('#base'), sheet = $('#sheet'), body = $('#sheetBody'), app = $('#app');
+  const STORE = 'clearpass-final-v1';
+
+  /* ---------- content ---------- */
+  const SVG = {
+    face: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1.5M15 9.5v1.5M12 9.5v3.5h-1M9.5 16a4 4 0 0 0 5 0"/></svg>',
+    code: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="2.6"/></svg>',
+    puzzle: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="3.5"/><path d="M17 3.5l3.8 6.5h-7.6z"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><path d="M17 13.2l1.2 2.5 2.8.4-2 2 .5 2.8-2.5-1.3-2.5 1.3.5-2.8-2-2 2.8-.4z"/></svg>',
+    audio: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+    shield: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3.5v6c0 5-3.4 8.8-8 10.5C7.4 20.3 4 16.5 4 11.5v-6z" fill="var(--accent)"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    eye: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    lock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>',
+    chev: '<svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    check: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    alert: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01" stroke-width="2.6"/></svg>',
+    phone: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',
+    bolt: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z" fill="currentColor"/></svg>',
+    home: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l9 8h-2.5v9h-5v-6h-3v6h-5v-9H3z"/></svg>',
+    doc: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5h8l4.5 4.5v14.5h-12.5z"/><path d="M14 2.5V7h4.5M9 12h6M9 16h6"/></svg>',
+    user: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21a8.5 8.5 0 0 1 17 0z"/></svg>',
+    mail: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>',
+    msg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 5 3.7 6.5L5 21.5l4.1-2.2c.9.2 1.9.3 2.9.3 5.5 0 10-3.8 10-8.5S17.5 3 12 3z"/></svg>'
+  };
+  const FACE_BIG = SVG.face.replace('width="24" height="24"', 'width="72" height="72"').replace('stroke-width="2"', 'stroke-width="1.6"');
+  const METHODS = {
+    face:   { name: 'Face ID', title: 'Use Face ID', desc: 'Checked on this phone. About 2 seconds.', ic: SVG.face, collects: 'Your face is checked by your phone. It never leaves the device, and ClearPass only gets a yes or no.', fast: true },
+    code:   { name: 'Text or email code', title: 'Get a code', desc: 'By text or email. About 15 seconds.', ic: SVG.code, collects: 'Uses the phone number or email already on your PowerCo account. The code is deleted once used.', fast: true },
+    puzzle: { name: 'Shape puzzle', title: 'Shape puzzle', desc: 'Tap simple shapes. No street photos.', ic: SVG.puzzle, collects: 'Only your answers. No photos of you and no tracking.', fast: false },
+    audio:  { name: 'Listen to numbers', title: 'Listen to numbers', desc: 'No pictures needed.', ic: SVG.audio, collects: 'Only the numbers you type back.', fast: false }
+  };
+  const SHAPES = {
+    circle: '<circle cx="20" cy="20" r="15" fill="currentColor"/>',
+    triangle: '<path d="M20 4l17 30H3z" fill="currentColor"/>',
+    square: '<rect x="6" y="6" width="28" height="28" rx="3" fill="currentColor"/>',
+    star: '<path d="M20 3l5 10.5 11.5 1.6-8.3 8 2 11.4L20 29l-10.2 5.5 2-11.4-8.3-8 11.5-1.6z" fill="currentColor"/>',
+    diamond: '<path d="M20 3l16 17-16 17L4 20z" fill="currentColor"/>'
+  };
+  const PLURAL = { circle: 'circles', triangle: 'triangles', square: 'squares', star: 'stars', diamond: 'diamonds' };
+
+  const TASKS = [
+    { id: 1, level: 'Simple', title: 'Pay your bill',
+      scenario: 'Your PowerCo electric bill is due. Your username and password are already typed in. Get into your account and pay the bill.',
+      steps: ['Tap Log in', 'Choose Use Face ID (or Get a code)', 'Verified, then tap Pay $84.12 now', 'Confirm payment'] },
+    { id: 2, level: 'Moderate', title: 'Check privacy first',
+      scenario: "You've heard these checks track your mouse. Before you verify, find out what this one collects, make sure nothing watches you in the background, then log in.",
+      steps: ['Tap Log in', 'Tap "See what\'s checked"', 'Read what each method collects; keep Background check off', 'Tap Continue and pick any method'] },
+    { id: 3, level: 'Complex', title: 'Set a preferred method',
+      scenario: "You're tired of puzzles. Set ClearPass so every site checks you the way you prefer, with a backup, and turn off background tracking.",
+      steps: ['Tap Log in', 'Tap My settings in the ClearPass sheet (or Account tab, then ClearPass)', 'Confirm it\'s you with the emailed code', 'Pick a preferred and a backup method, keep Background check off', 'Save'] },
+    { id: 4, level: 'Recovery', title: 'Recover from a failed check',
+      scenario: "You're logging in on a crowded bus. Get into your account. (The first check will fail on purpose.)",
+      steps: ['Tap Log in and choose a method', 'Read why it failed', 'Tap another way listed on the same screen', 'Finish the new check'] }
+  ];
+
+  /* ---------- state ---------- */
+  const DEFAULTS = { preferred: null, backup: null, bgCheck: false, remember: false };
+  const load = () => { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); } };
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S.set)); } catch (e) {} };
+  const S = { set: load(), stack: [], method: null, failed: new Set(), failNext: false, code: null, tries: 0, sendTo: 'text', resendAt: 0,
+    puzzle: null, audio: null, settingsCode: null, timers: [], task: null, t0: 0, sawPrivacy: false, hadFailure: false, settingsFrom: 'sheet', paid: false };
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); S.timers.push(t); return t; };
+  const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
+  const rand6 = () => String(Math.floor(100000 + Math.random() * 900000));
+  const announce = t => { const a = $('#announce'); a.textContent = ''; setTimeout(() => a.textContent = t, 30); };
+  const alertSR = t => { const a = $('#alert'); a.textContent = ''; setTimeout(() => a.textContent = t, 30); };
+  const consumeFail = () => { if (S.failNext) { S.failNext = false; $('#forceFail').checked = false; return true; } return false; };
+
+  /* ---------- base screens (PowerCo app) ---------- */
+  function setBase(html, cls = '') { base.className = 'base ' + cls; base.innerHTML = html; base.scrollTop = 0; }
+  function showLogin() {
+    closeSheet(true);
+    S.paid = false;
+    setBase(`
+      <form class="login" id="loginForm" novalidate>
+        <div class="pc-logo"><span class="mark">${SVG.bolt}</span>PowerCo</div>
+        <h1>Welcome back</h1>
+        <p>Log in to view and pay your bill.</p>
+        <label class="field">Username<input class="input" id="user" value="jordan.p" autocomplete="off" autocapitalize="off"></label>
+        <label class="field">Password<input class="input" id="pass" type="password" value="sample-password" autocomplete="off"></label>
+        <button class="btn brand" type="submit" id="loginBtn">Log in</button>
+        <div class="fine">Demo account filled in for you.</div>
+        <div class="cp-badge">${SVG.shield} Protected by ClearPass. You choose how you're checked.</div>
+      </form>`);
+    $('#loginForm').addEventListener('submit', e => { e.preventDefault(); openSheet(); });
+    $('#loginBtn').focus({ preventScroll: true });
+    announce('PowerCo login');
+  }
+  function tabbar(active) {
+    return `<nav class="tabbar" aria-label="PowerCo tabs">
+      <button class="tab" data-tab="home" ${active === 'home' ? 'aria-current="page"' : ''}>${SVG.home}Home</button>
+      <button class="tab" data-tab="bills" ${active === 'bills' ? 'aria-current="page"' : ''}>${SVG.doc}Bills</button>
+      <button class="tab" data-tab="account" ${active === 'account' ? 'aria-current="page"' : ''}>${SVG.user}Account</button></nav>`;
+  }
+  function wireTabs() {
+    base.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+      const k = t.dataset.tab; if (k === 'home' || k === 'bills') showHome(); else showAccount();
+    }));
+  }
+  function showHome() {
+    closeSheet(true);
+    setBase(`
+      <h1>Hi, Jordan</h1>
+      <div class="bill">
+        <span style="opacity:.85;font-size:15px">Amount due · Nov 20</span>
+        <span class="amt">${S.paid ? '$0.00' : '$84.12'}</span>
+        <span style="opacity:.85;font-size:15px">${S.paid ? 'Paid today. Thank you!' : 'Account ending 2207'}</span>
+        ${S.paid ? '' : '<button class="btn" id="pay">Pay $84.12 now</button>'}
+      </div>
+      <h3>Recent activity</h3>
+      <div class="group">
+        <div class="rowi"><span class="grow">October bill<small>Paid Oct 18</small></span><span>$79.40</span></div>
+        <div class="rowi"><span class="grow">September bill<small>Paid Sep 19</small></span><span>$91.05</span></div>
+      </div>
+      ${tabbar('home')}`, 'home');
+    const pay = $('#pay'); if (pay) pay.addEventListener('click', showPayConfirm);
+    wireTabs();
+    const h = base.querySelector('h1'); h.tabIndex = -1; h.focus({ preventScroll: true });
+    announce('PowerCo home. Amount due ' + (S.paid ? 'zero' : '84 dollars 12 cents'));
+  }
+  function showPayConfirm() {
+    setBase(`
+      <div class="navbar"><button class="navbtn" id="back"><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</button><h1>Pay bill</h1><span style="width:72px"></span></div>
+      <div class="bigtitle">$84.12</div>
+      <div class="group">
+        <div class="rowi"><span class="grow">Pay from</span><span class="muted">Checking ••4410</span></div>
+        <div class="rowi"><span class="grow">Date</span><span class="muted">Today</span></div>
+      </div>
+      <div style="height:18px"></div>
+      <button class="btn brand" id="confirm">Confirm payment</button>`, '');
+    $('#back').addEventListener('click', showHome);
+    $('#confirm').addEventListener('click', () => {
+      S.paid = true;
+      setBase(`<div class="receipt"><div class="ok-ic">${SVG.check}</div><h2 class="bigtitle" style="margin:12px 0 0" tabindex="-1" id="rh">Payment sent</h2><p class="muted" style="margin:0">$84.12 paid from Checking ••4410.</p><div style="height:24px"></div><button class="btn tinted" id="home">Back to home</button></div>`);
+      $('#home').addEventListener('click', showHome);
+      $('#rh').focus({ preventScroll: true });
+      announce('Payment sent');
+      complete(1);
+    });
+  }
+  function showAccount() {
+    closeSheet(true);
+    setBase(`
+      <h1>Account</h1>
+      <div class="group">
+        <div class="rowi"><span class="ic-sm">${SVG.user.replace('width="26" height="26"', 'width="18" height="18"')}</span><span class="grow">Jordan P.<small>jordan.p · j•••@example.com</small></span></div>
+      </div>
+      <h3>Security</h3>
+      <div class="group">
+        <button class="rowi" id="cpSettings"><span class="ic-sm">${SVG.shield}</span><span class="grow">ClearPass verification<small>${S.set.preferred ? 'Preferred: ' + METHODS[S.set.preferred].name : 'Choose how sites check you'}</small></span><span style="color:var(--ink-3)">${SVG.chev}</span></button>
+        <div class="rowi"><span class="ic-sm">${SVG.lock}</span><span class="grow">Password<small>Changed 3 months ago</small></span></div>
+      </div>
+      <div style="height:18px"></div>
+      <button class="btn plain" id="logout" style="color:var(--danger)">Log out</button>
+      ${tabbar('account')}`, 'home');
+    $('#cpSettings').addEventListener('click', () => { S.settingsFrom = 'account'; openSheet('confirmId'); });
+    $('#logout').addEventListener('click', showLogin);
+    wireTabs();
+    const h = base.querySelector('h1'); h.tabIndex = -1; h.focus({ preventScroll: true });
+    announce('Account');
+  }
+
+  /* ---------- sheet ---------- */
+  function openSheet(first = 'choose') {
+    S.stack = []; S.failed = new Set(); S.method = null;
+    app.classList.add('sheet-open'); sheet.setAttribute('aria-hidden', 'false');
+    base.setAttribute('aria-hidden', 'true');
+    push(first);
+  }
+  function closeSheet(silent) {
+    clearTimers(); hideBanner();
+    app.classList.remove('sheet-open'); sheet.setAttribute('aria-hidden', 'true'); base.removeAttribute('aria-hidden');
+    S.stack = [];
+    if (!silent) { const b = $('#loginBtn'); if (b) b.focus({ preventScroll: true }); }
+  }
+  function push(id, opts) { S.stack.push({ id, opts }); render(); }
+  function replace(id, opts) { S.stack.pop(); push(id, opts); }
+  function back() { if (S.stack.length > 1) { S.stack.pop(); render(); } }
+  function render() {
+    clearTimers();
+    const { id, opts } = S.stack[S.stack.length - 1];
+    const sc = SHEETS[id];
+    $('#sheetBack').hidden = S.stack.length < 2 || sc.noBack;
+    $('#sheetClose').hidden = !!sc.noClose;
+    $('#sheetBrand').innerHTML = `${SVG.shield}<b>ClearPass</b>`;
+    body.innerHTML = '';
+    body.scrollTop = 0;
+    sc.render(opts || {});
+    const f = body.querySelector('[data-autofocus]') || body.querySelector('h2');
+    if (f) { if (!/INPUT|BUTTON/.test(f.tagName)) f.tabIndex = -1; f.focus({ preventScroll: true }); }
+    const h = body.querySelector('h2'); if (h) { h.id = 'sheetTitle'; if (!sc.quiet) announce(h.textContent); }
+  }
+  $('#sheetBack').addEventListener('click', back);
+  $('#sheetClose').addEventListener('click', () => {
+    const cur = S.stack[S.stack.length - 1];
+    if (cur && SHEETS[cur.id].noClose) return;
+    if (cur && SHEETS[cur.id].group === 'settings' && S.settingsFrom === 'sheet') { replaceStackWith('choose'); return; }
+    if (S.settingsFrom === 'account' && cur && SHEETS[cur.id].group === 'settings') { closeSheet(true); showAccount(); return; }
+    closeSheet();
+  });
+  $('#scrim').addEventListener('click', () => $('#sheetClose').click());
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.classList.contains('sheet-open')) $('#sheetClose').click(); });
+  function replaceStackWith(id) { S.stack = []; push(id); }
+  const html = h => { body.insertAdjacentHTML('beforeend', h); };
+  const on = (sel, fn, ev = 'click') => body.querySelectorAll(sel).forEach(el => el.addEventListener(ev, fn));
+
+  function card(k, opts = {}) {
+    const m = METHODS[k];
+    const pills = [];
+    if (S.set.preferred === k) pills.push('<span class="pill good">Your usual</span>');
+    else if (opts.recommend) pills.push('<span class="pill blue">Recommended</span>');
+    if (S.failed.has(k)) pills.push('<span class="pill warn">Didn\'t work</span>');
+    return `<button class="card ${m.fast ? 'primary' : ''}" data-method="${k}" aria-label="${m.title}. ${m.desc}${S.set.preferred === k ? ' Your usual method.' : ''}${S.failed.has(k) ? ' Did not work last time.' : ''}">
+      <span class="ic">${m.ic}</span>
+      <span><span class="t">${m.title}${pills.join('')}</span><span class="d">${m.desc}</span></span>
+      <span class="chev">${SVG.chev}</span></button>`;
+  }
+  function startMethod(k) {
+    S.method = k;
+    if (S.set.remember || S.set.preferred) { /* keep */ }
+    push({ face: 'face', code: 'sendCode', puzzle: 'puzzle', audio: 'audio' }[k]);
+  }
+
+  const SHEETS = {
+    choose: { render() {
+      const st = S.set;
+      let fast = ['face', 'code'], other = ['puzzle', 'audio'];
+      // Put the person's saved preference (and backup) at the top
+      if (st.preferred) {
+        const all = ['face', 'code', 'puzzle', 'audio'];
+        const order = [st.preferred, st.backup, ...all].filter((v, i, a) => v && a.indexOf(v) === i);
+        fast = order.slice(0, 2); other = order.slice(2);
+      }
+      const retry = S.failed.size > 0;
+      html(`
+        <h2>${retry ? 'Pick another way' : 'Quick check before you log in'}</h2>
+        <p class="sub">${retry ? 'Your login is saved. Choose any method below.' : 'Choose how to prove you\'re human. Most people finish in a few seconds.'}</p>
+        <div class="disclose">${SVG.eye}<span>Nothing is collected until you choose. No background tracking.<button class="lnk" id="privacy">See what's checked</button></span></div>
+        <div class="section-label" id="lblFast">${st.preferred ? 'Your methods' : 'Fastest'}</div>
+        <div class="cards" role="group" aria-labelledby="lblFast">${fast.map((k, i) => card(k, { recommend: !st.preferred && i === 0 })).join('')}</div>
+        <div class="section-label" id="lblOther">Other ways</div>
+        <div class="cards other" role="group" aria-labelledby="lblOther">${other.map(k => card(k)).join('')}</div>
+        <div class="foot-links"><button class="lnk" id="mySettings">My settings</button><button class="lnk" id="help">Need help?</button></div>`);
+      on('.card', e => startMethod(e.currentTarget.dataset.method));
+      $('#privacy').addEventListener('click', () => push('privacy'));
+      $('#mySettings').addEventListener('click', () => { S.settingsFrom = 'sheet'; push('confirmId'); });
+      $('#help').addEventListener('click', () => push('phoneHelp'));
+    } },
+
+    privacy: { render() {
+      const rows = Object.entries(METHODS).map(([k, m]) => `<div class="rowi" style="align-items:flex-start"><span class="ic-sm">${m.ic.replace(/width="2\d" height="2\d"/, 'width="18" height="18"')}</span><span class="grow"><b style="font-weight:600">${m.name}</b><small>${m.collects}</small></span></div>`).join('');
+      html(`
+        <h2>What ClearPass checks</h2>
+        <p class="sub">Nothing is collected until you pick a method, and nothing is kept after the check.</p>
+        <div class="section-label">By method</div>
+        <div class="group">${rows}</div>
+        <div class="section-label">Background tracking</div>
+        <div class="group">
+          <div class="rowi"><span class="grow" id="bgLbl">Background behavior check<small id="bgDesc">Watches how you move your mouse or scroll. Some sites use this to skip the check. Off unless you turn it on.</small></span>
+            <button class="switch" role="switch" id="bg" aria-labelledby="bgLbl" aria-describedby="bgDesc" aria-checked="${S.set.bgCheck}"></button></div>
         </div>
-    </section>
+        <div class="group"><div class="rowi"><span class="grow">Data kept after the check</span><b>None</b></div><div class="rowi"><span class="grow">Shared with advertisers</span><b>Never</b></div></div>
+        <button class="btn primary" id="cont" data-autofocus>Continue</button>`);
+      S.sawPrivacy = true;
+      $('#bg').addEventListener('click', e => { S.set.bgCheck = !S.set.bgCheck; save(); e.currentTarget.setAttribute('aria-checked', String(S.set.bgCheck)); });
+      $('#cont').addEventListener('click', back);
+    } },
 
-   
-    <footer>
-        <p>
-            &copy;
-            <a href="contact.html">Charles Timmons</a>
-            &nbsp;
-            <a
-                href="https://www.linkedin.com/in/charles-timmons-b79a33325/"
-                target="_blank"
-            >
-                LinkedIn
-            </a>
-        </p>
-    </footer>
+    face: { render() {
+      html(`
+        <h2 class="center">Face ID</h2>
+        <p class="sub center">Look at your phone. Your face stays on this device.</p>
+        <div class="faceid" id="fid"><span class="ring"></span>${FACE_BIG}</div>
+        <p class="center muted" id="fmsg" aria-live="polite" style="margin:0;font-size:15px">In this demo, tap the button to simulate Face ID.</p>
+        <button class="btn primary" id="scan" data-autofocus>Scan my face</button>
+        <button class="btn plain" id="other">Try another way</button>`);
+      $('#scan').addEventListener('click', e => {
+        e.currentTarget.disabled = true; $('#fid').classList.add('busy'); $('#fmsg').textContent = 'Checking…';
+        later(() => {
+          $('#fid').classList.remove('busy');
+          if (consumeFail()) { $('#fid').classList.add('bad'); later(() => fail('face', "Face ID couldn't see your face clearly. Low light, sunglasses or a moving bus can cause this."), 500); }
+          else { $('#fid').classList.add('ok'); $('#fmsg').textContent = 'Face ID matched.'; later(() => replace('verified'), 500); }
+        }, 1500);
+      });
+      $('#other').addEventListener('click', back);
+    } },
 
-  </body>
+    sendCode: { render() {
+      html(`
+        <h2>Where should we send your code?</h2>
+        <p class="sub">We'll send 6 digits to a contact already on your account.</p>
+        <div class="group" role="radiogroup" aria-label="Send code to">
+          <label class="opt"><input type="radio" name="to" value="text" ${S.sendTo === 'text' ? 'checked' : ''}><span class="radio"></span><span class="ic-sm">${SVG.msg}</span><span class="grow">Text message<small>•••-•••-4471</small></span></label>
+          <label class="opt"><input type="radio" name="to" value="email" ${S.sendTo === 'email' ? 'checked' : ''}><span class="radio"></span><span class="ic-sm">${SVG.mail}</span><span class="grow">Email<small>j•••@example.com</small></span></label>
+        </div>
+        <button class="btn primary" id="send" data-autofocus>Send code</button>`);
+      $('#send').addEventListener('click', () => {
+        S.sendTo = body.querySelector('input[name=to]:checked').value;
+        S.code = rand6(); S.tries = 0; S.resendAt = Date.now() + 30000;
+        push('enterCode');
+      });
+    } },
+
+    enterCode: { render() {
+      const where = S.sendTo === 'text' ? 'texted •••-•••-4471' : 'emailed j•••@example.com';
+      html(`
+        <h2>Enter the code</h2>
+        <p class="sub">We ${where}. It expires in 5 minutes.</p>
+        <div class="code" role="group" aria-label="6-digit code">${Array.from({ length: 6 }, (_, i) => `<input inputmode="numeric" autocomplete="${i === 0 ? 'one-time-code' : 'off'}" maxlength="1" aria-label="Digit ${i + 1} of 6" ${i === 0 ? 'data-autofocus' : ''}>`).join('')}</div>
+        <button class="autofill" id="autofill" aria-label="Fill code from ${S.sendTo === 'text' ? 'Messages' : 'Mail'}">From ${S.sendTo === 'text' ? 'Messages' : 'Mail'} <b id="afCode"></b></button>
+        <div id="cmsg" aria-live="polite"></div>
+        <button class="btn primary" id="verify">Verify</button>
+        <button class="btn plain" id="resend"></button>`);
+      const boxes = [...body.querySelectorAll('.code input')];
+      const showCode = () => { $('#afCode').textContent = S.code; showBanner(S.sendTo); };
+      showCode();
+      const fill = d => { d.split('').forEach((c, j) => { if (boxes[j]) boxes[j].value = c; }); boxes[Math.min(d.length, 5)].focus(); };
+      boxes.forEach((b, i) => {
+        b.addEventListener('input', () => {
+          const v = b.value.replace(/\D/g, '');
+          if (v.length > 1) { fill(v.slice(0, 6)); return; }
+          b.value = v; if (v && i < 5) boxes[i + 1].focus();
+          if (boxes.every(x => x.value)) verify();
+        });
+        b.addEventListener('keydown', e => { if (e.key === 'Backspace' && !b.value && i > 0) boxes[i - 1].focus(); if (e.key === 'Enter') verify(); });
+        b.addEventListener('paste', e => { const d = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); if (!d) return; e.preventDefault(); fill(d); });
+      });
+      $('#autofill').addEventListener('click', () => { fill(S.code); hideBanner(); later(verify, 250); });
+      $('#banner').onclick = () => { fill(S.code); hideBanner(); later(verify, 250); };
+      let busy = false;
+      function verify() {
+        if (busy) return;
+        const v = boxes.map(b => b.value).join('');
+        if (v.length < 6) { $('#cmsg').innerHTML = '<p class="note warn">Enter all 6 digits.</p>'; return; }
+        if (consumeFail()) { busy = true; return fail('code', 'That code expired before it reached you. Weak signal on a bus can delay texts by a minute or more.'); }
+        if (v === S.code) { busy = true; hideBanner(); return replace('verified'); }
+        S.tries++;
+        if (S.tries >= 3) { busy = true; return fail('code', "That code didn't match 3 times. You may have been reading an older message."); }
+        $('#cmsg').innerHTML = `<p class="note warn">That code doesn't match. Check the newest message and try again. ${3 - S.tries} ${3 - S.tries === 1 ? 'try' : 'tries'} left.</p>`;
+        boxes.forEach(b => b.value = ''); boxes[0].focus();
+      }
+      $('#verify').addEventListener('click', verify);
+      const rs = $('#resend');
+      const tick = () => { const left = Math.ceil((S.resendAt - Date.now()) / 1000); rs.disabled = left > 0; rs.textContent = left > 0 ? `Resend code in 0:${String(left).padStart(2, '0')}` : 'Resend code'; if (left > 0) later(tick, 500); };
+      tick();
+      rs.addEventListener('click', () => { if (rs.disabled) return; S.code = rand6(); S.resendAt = Date.now() + 30000; showCode(); tick(); });
+    } },
+
+    puzzle: { render() {
+      const p = S.puzzle = makePuzzle();
+      html(`
+        <h2>Shape puzzle</h2>
+        <div class="target"><span class="sh"><svg viewBox="0 0 40 40" aria-hidden="true">${SHAPES[p.target]}</svg></span><span><strong>Tap every ${p.target}</strong><span class="d" style="display:block;font-size:14px;color:var(--ink-2)">All 9 squares are shown at once. Nothing fades or moves.</span></span></div>
+        <div class="grid" role="group" aria-label="9 squares. Tap every ${p.target}.">${p.tiles.map((s, i) => `<button class="tile" aria-pressed="false" aria-label="Square ${i + 1} of 9: ${s}" ${i === 0 ? 'data-autofocus' : ''}><svg viewBox="0 0 40 40" aria-hidden="true">${SHAPES[s]}</svg></button>`).join('')}</div>
+        <p class="count" id="count" aria-live="polite">0 selected</p>
+        <button class="btn primary" id="verify">Verify</button>
+        <button class="btn plain" id="listen">Can't see the shapes? Listen instead</button>`);
+      on('.tile', e => { const t = e.currentTarget; t.setAttribute('aria-pressed', String(t.getAttribute('aria-pressed') !== 'true')); $('#count').textContent = body.querySelectorAll('.tile[aria-pressed=true]').length + ' selected'; });
+      $('#listen').addEventListener('click', () => { S.method = 'audio'; replace('audio'); });
+      $('#verify').addEventListener('click', () => {
+        const picked = [...body.querySelectorAll('.tile')].map(t => t.getAttribute('aria-pressed') === 'true');
+        const missed = p.tiles.filter((s, i) => s === p.target && !picked[i]).length;
+        const extra = p.tiles.filter((s, i) => s !== p.target && picked[i]).length;
+        const forced = consumeFail();
+        if (!forced && !missed && !extra) return replace('verified');
+        let why;
+        if (!missed && !extra) why = `One ${p.target} was too small to register. That happens on small screens or a bumpy ride.`;
+        else {
+          const parts = [];
+          if (missed) parts.push(`${missed} ${missed === 1 ? p.target + ' was' : PLURAL[p.target] + ' were'} missed`);
+          if (extra) parts.push(`${extra} square${extra === 1 ? '' : 's'} without a ${p.target} ${extra === 1 ? 'was' : 'were'} selected`);
+          why = parts.join(' and ').replace(/^./, c => c.toUpperCase()) + '. That\'s common on small screens or while you\'re moving.';
+        }
+        fail('puzzle', why);
+      });
+    } },
+
+    audio: { render() {
+      S.audio = String(Math.floor(10000 + Math.random() * 90000));
+      const can = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+      html(`
+        <h2>Listen to numbers</h2>
+        <p class="sub">You'll hear 5 numbers. Play them as many times as you need.</p>
+        ${can ? '' : '<p class="note warn">Audio isn\'t available in this browser. Go back and pick another way.</p>'}
+        <button class="btn tinted" id="play" ${can ? 'data-autofocus' : 'disabled'}>${SVG.audio} Play numbers</button>
+        <div class="group" role="radiogroup" aria-label="Speed">
+          <label class="opt"><input type="radio" name="spd" value="0.6" checked><span class="radio"></span><span class="grow">Slower</span></label>
+          <label class="opt"><input type="radio" name="spd" value="1"><span class="radio"></span><span class="grow">Normal speed</span></label>
+        </div>
+        <label class="field" style="margin:0">What you heard<input class="input" id="heard" inputmode="numeric" autocomplete="off" placeholder="5 numbers"></label>
+        <div id="amsg" aria-live="polite"></div>
+        <button class="btn primary" id="verify">Verify</button>`);
+      $('#play').addEventListener('click', () => {
+        try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(S.audio.split('').join(', ')); u.rate = +body.querySelector('input[name=spd]:checked').value; speechSynthesis.speak(u); }
+        catch (e) { $('#amsg').innerHTML = '<p class="note warn">Audio couldn\'t play here. Pick another way.</p>'; }
+      });
+      $('#verify').addEventListener('click', () => {
+        const v = $('#heard').value.replace(/\D/g, '');
+        if (consumeFail()) return fail('audio', 'Background noise made the numbers hard to hear. A quieter spot or headphones usually helps.');
+        if (v === S.audio) { try { speechSynthesis.cancel(); } catch (e) {} return replace('verified'); }
+        $('#amsg').innerHTML = '<p class="note warn">That doesn\'t match. Press Play to hear the numbers again.</p>';
+      });
+    } },
+
+    failed: { noBack: true, quiet: true, render({ k, why }) {
+      const others = ['face', 'code', 'puzzle', 'audio'].filter(m => m !== k && !S.failed.has(m));
+      const againLabel = { face: 'Try Face ID again', code: 'Send a new code', puzzle: 'Try a new puzzle', audio: 'Play new numbers' }[k];
+      html(`
+        <div class="fail-ic">${SVG.alert}</div>
+        <h2 class="center">That didn't go through</h2>
+        <div class="why"><strong>What happened</strong><span>${why}</span><span><b>It isn't you.</b> Your login is saved.</span></div>
+        <div class="section-label" id="lblRecover">Get in another way</div>
+        <div class="cards" role="group" aria-labelledby="lblRecover">${others.slice(0, 3).map(m => card(m)).join('')}</div>
+        <button class="btn tinted" id="again">${againLabel}</button>
+        <button class="btn plain" id="help">${SVG.phone} Get help from a person</button>`);
+      alertSR(`That didn't go through. ${why} It isn't you. Choose another way to get in.`);
+      on('.card', e => { const m = e.currentTarget.dataset.method; S.stack = [{ id: 'choose' }]; startMethod(m); });
+      $('#again').addEventListener('click', () => { S.stack = [{ id: 'choose' }]; startMethod(k); });
+      $('#help').addEventListener('click', () => push('phoneHelp'));
+      const first = body.querySelector('.card'); if (first) first.setAttribute('data-autofocus', '');
+    } },
+
+    phoneHelp: { render() {
+      html(`
+        <h2>Get help from a person</h2>
+        <p class="sub">Leave your number and a PowerCo agent will call to confirm it's you, usually within 10 minutes.</p>
+        <label class="field" style="margin:0">Phone number<input class="input" id="ph" inputmode="tel" autocomplete="off" placeholder="(706) 555-0123" data-autofocus></label>
+        <div id="hmsg" aria-live="polite"></div>
+        <button class="btn primary" id="req">Request a call</button>`);
+      $('#req').addEventListener('click', () => {
+        const d = $('#ph').value.replace(/\D/g, '');
+        $('#hmsg').innerHTML = d.length < 10 ? '<p class="note warn">Enter a 10-digit number, including the area code.</p>' : '<p class="note good">Call requested. (Demo only: no call will be made.)</p>';
+      });
+    } },
+
+    verified: { noBack: true, noClose: true, render() {
+      hideBanner();
+      const used = { face: 'Face ID on your phone', code: 'a one-time code', puzzle: 'your puzzle answers', audio: 'the numbers you typed' }[S.method] || 'your answers';
+      html(`
+        <div class="ok-ic">${SVG.check}</div>
+        <h2 class="center">You're verified</h2>
+        <p class="sub center" style="margin-top:-4px">Used ${used}. ${S.set.bgCheck ? 'Background check was on.' : 'Nothing else was collected.'}</p>
+        <p class="center muted" style="margin:0;font-size:15px">Logging you in…</p>`);
+      if (S.hadFailure) complete(4);
+      if (S.sawPrivacy && !S.set.bgCheck) complete(2);
+      later(() => { closeSheet(true); showHome(); }, 1700);
+    } },
+
+    confirmId: { group: 'settings', render() {
+      S.settingsCode = rand6();
+      html(`
+        <h2>Confirm it's you</h2>
+        <p class="sub">Before changing how every site checks you, enter the code we emailed to j•••@example.com.</p>
+        <div class="code" role="group" aria-label="6-digit code">${Array.from({ length: 6 }, (_, i) => `<input inputmode="numeric" maxlength="1" aria-label="Digit ${i + 1} of 6" ${i === 0 ? 'data-autofocus' : ''}>`).join('')}</div>
+        <button class="autofill" id="autofill">From Mail <b>${S.settingsCode}</b></button>
+        <div id="cmsg" aria-live="polite"></div>
+        <button class="btn primary" id="cont">Continue</button>`);
+      showBanner('email', S.settingsCode, 'settings');
+      const boxes = [...body.querySelectorAll('.code input')];
+      const fill = d => { d.split('').forEach((c, j) => { if (boxes[j]) boxes[j].value = c; }); };
+      boxes.forEach((b, i) => {
+        b.addEventListener('input', () => { const v = b.value.replace(/\D/g, ''); if (v.length > 1) { fill(v.slice(0, 6)); return; } b.value = v; if (v && i < 5) boxes[i + 1].focus(); });
+        b.addEventListener('keydown', e => { if (e.key === 'Backspace' && !b.value && i > 0) boxes[i - 1].focus(); if (e.key === 'Enter') check(); });
+      });
+      const check = () => {
+        if (boxes.map(b => b.value).join('') === S.settingsCode) { hideBanner(); return replace('settings'); }
+        $('#cmsg').innerHTML = '<p class="note warn">That code doesn\'t match the email. Check the digits and try again.</p>';
+      };
+      $('#autofill').addEventListener('click', () => { fill(S.settingsCode); hideBanner(); later(check, 250); });
+      $('#banner').onclick = () => { fill(S.settingsCode); hideBanner(); later(check, 250); };
+      $('#cont').addEventListener('click', check);
+    } },
+
+    settings: { group: 'settings', render() {
+      const st = S.set;
+      let pref = st.preferred || 'face';
+      let bk = st.backup && st.backup !== pref ? st.backup : (pref === 'code' ? 'face' : 'code');
+      let bg = st.bgCheck;
+      const opts = (name, sel, disabled) => Object.entries(METHODS).map(([k, m]) => `
+        <label class="opt ${k === disabled ? 'disabled' : ''}"><input type="radio" name="${name}" value="${k}" ${k === sel ? 'checked' : ''} ${k === disabled ? 'disabled' : ''}><span class="radio"></span>
+        <span class="ic-sm">${m.ic.replace(/width="2\d" height="2\d"/, 'width="18" height="18"')}</span><span class="grow">${m.name}${k === disabled ? '<small>Already your preferred method</small>' : ''}</span></label>`).join('');
+      html(`
+        <h2>My verification settings</h2>
+        <p class="sub">Used on every site that has ClearPass.</p>
+        <div class="section-label" id="lp">Preferred method</div>
+        <div class="group" role="radiogroup" aria-labelledby="lp" id="prefG">${opts('pref', pref)}</div>
+        <div class="section-label" id="lb">Backup if that's not available</div>
+        <div class="group" role="radiogroup" aria-labelledby="lb" id="backG">${opts('backup', bk, pref)}</div>
+        <div class="section-label">Privacy</div>
+        <div class="group"><div class="rowi"><span class="grow" id="bgL">Background behavior check<small id="bgD">Watches mouse and scroll movement</small></span><button class="switch" role="switch" id="bg" aria-labelledby="bgL" aria-describedby="bgD" aria-checked="${bg}"></button></div></div>
+        <button class="btn primary" id="save">Save settings</button>`);
+      on('input[name=pref]', () => {
+        pref = body.querySelector('input[name=pref]:checked').value;
+        bk = body.querySelector('input[name=backup]:checked')?.value;
+        if (!bk || bk === pref) bk = Object.keys(METHODS).find(k => k !== pref);
+        $('#backG').innerHTML = opts('backup', bk, pref);
+      }, 'change');
+      $('#bg').addEventListener('click', e => { bg = !bg; e.currentTarget.setAttribute('aria-checked', String(bg)); });
+      $('#save').addEventListener('click', () => {
+        st.preferred = body.querySelector('input[name=pref]:checked').value;
+        st.backup = body.querySelector('input[name=backup]:checked').value;
+        st.bgCheck = bg; st.remember = true; save();
+        replace('saved');
+      });
+    } },
+
+    saved: { group: 'settings', noBack: true, render() {
+      const st = S.set;
+      html(`
+        <div class="ok-ic">${SVG.check}</div>
+        <h2 class="center">Settings saved</h2>
+        <div class="group">
+          <div class="rowi"><span class="grow">Preferred</span><b>${METHODS[st.preferred].name}</b></div>
+          <div class="rowi"><span class="grow">Backup</span><b>${METHODS[st.backup].name}</b></div>
+          <div class="rowi"><span class="grow">Background check</span><b>${st.bgCheck ? 'On' : 'Off'}</b></div>
+        </div>
+        <p class="sub" style="margin-top:0">Every ClearPass site will now offer ${METHODS[st.preferred].name} first.</p>
+        <button class="btn primary" id="done" data-autofocus>${S.settingsFrom === 'account' ? 'Done' : 'Back to login check'}</button>`);
+      if (!st.bgCheck) complete(3);
+      $('#done').addEventListener('click', () => { if (S.settingsFrom === 'account') { closeSheet(true); showAccount(); } else replaceStackWith('choose'); });
+    } }
+  };
+
+  function fail(k, why) {
+    S.failed.add(k); S.hadFailure = true;
+    replace('failed', { k, why });
+  }
+
+  /* ---------- banner (simulated notification) ---------- */
+  function showBanner(kind, code = S.code, what = 'login') {
+    const b = $('#banner');
+    const isText = kind === 'text';
+    b.innerHTML = `<span class="appic" style="background:${isText ? '#34c759' : '#1a82fb'}">${isText ? SVG.msg : SVG.mail}</span>
+      <span class="grow"><span class="meta"><b>${isText ? 'Messages' : 'Mail'}</b><span>now</span></span>
+      <span class="msg">${what === 'settings' ? 'ClearPass settings code: ' : 'Your PowerCo ClearPass code: '}<b>${code}</b>. Expires in 5 min.</span></span>`;
+    b.setAttribute('aria-hidden', 'false'); b.tabIndex = 0;
+    b.setAttribute('aria-label', `${isText ? 'Text message' : 'Email'}: your code is ${code.split('').join(' ')}. Tap to fill.`);
+    requestAnimationFrame(() => b.classList.add('show'));
+    later(hideBanner, 8000);
+  }
+  function hideBanner() { const b = $('#banner'); b.classList.remove('show'); b.setAttribute('aria-hidden', 'true'); b.tabIndex = -1; }
+
+  function makePuzzle() {
+    const targets = ['circle', 'triangle', 'square'];
+    const target = targets[Math.floor(Math.random() * targets.length)];
+    const others = Object.keys(SHAPES).filter(s => s !== target);
+    const n = 2 + Math.floor(Math.random() * 3);
+    const tiles = Array.from({ length: 9 }, (_, i) => i < n ? target : others[Math.floor(Math.random() * others.length)]);
+    for (let i = tiles.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [tiles[i], tiles[j]] = [tiles[j], tiles[i]]; }
+    return { target, tiles };
+  }
+
+  /* ---------- guide ---------- */
+  const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  function renderTasks() {
+    $('#tasks').innerHTML = TASKS.map(t => `
+      <div class="task ${S.task === t.id ? 'active' : ''}" id="task${t.id}">
+        <div class="task-head"><strong>Task ${t.id}: ${t.title}</strong><span class="level">${t.level}</span></div>
+        <p class="scenario">${t.scenario}</p>
+        <details><summary>Expected steps</summary><ol>${t.steps.map(s => `<li>${s}</li>`).join('')}</ol></details>
+        <div class="task-foot"><button class="gbtn ${S.task === t.id ? '' : 'primary'}" data-start="${t.id}">${S.task === t.id ? 'Restart task' : 'Start task'}</button><span class="done-msg" id="done${t.id}"></span></div>
+      </div>`).join('');
+    document.querySelectorAll('[data-start]').forEach(b => b.addEventListener('click', () => startTask(+b.dataset.start)));
+  }
+  function startTask(n) {
+    S.task = n; S.t0 = Date.now(); S.sawPrivacy = false; S.hadFailure = false;
+    if (n === 3) { S.set = Object.assign({}, DEFAULTS); save(); }
+    S.failNext = n === 4; $('#forceFail').checked = n === 4;
+    renderTasks();
+    showLogin();
+  }
+  function complete(n) {
+    if (S.task !== n) return;
+    const el = $('#done' + n); if (el && !el.textContent) el.textContent = `✓ Completed in ${fmt((Date.now() - S.t0) / 1000)}`;
+  }
+  $('#forceFail').addEventListener('change', e => { S.failNext = e.target.checked; });
+  $('#resetAll').addEventListener('click', () => { S.set = Object.assign({}, DEFAULTS); save(); S.task = null; renderTasks(); showLogin(); });
+
+  renderTasks();
+  showLogin();
+})();
+</script>
+</body>
 </html>
